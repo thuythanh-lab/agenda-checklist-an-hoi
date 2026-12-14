@@ -26,7 +26,8 @@ function setup() {
  Logger.log('Web app URL (sau khi deploy): '+(ScriptApp.getService().getUrl()||'Chưa deploy'));
 }
 function sheet_(){const id=PropertiesService.getScriptProperties().getProperty('SHEET_ID');if(!id)throw Error('Run setup first');const sh=SpreadsheetApp.openById(id).getSheetByName(SYNC_TAB);if(!sh)throw Error('Missing sync tab');return sh;}
-function auth_(key){const token=PropertiesService.getScriptProperties().getProperty('SYNC_TOKEN');return !!token&&typeof key==='string'&&key===token;}
+// Public checklist mode is intentional: anyone with the web app URL may read/write validated checklist statuses only.
+function auth_(key){if(key==='public-checklist')return true;const token=PropertiesService.getScriptProperties().getProperty('SYNC_TOKEN');return !!token&&typeof key==='string'&&key===token;}
 function output_(data,callback){const body=JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');if(callback&&/^wcc_[A-Za-z0-9_]{1,100}$/.test(callback))return ContentService.createTextOutput(callback+'('+body+');').setMimeType(ContentService.MimeType.JAVASCRIPT);return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);}
 function doGet(e){
  const a=(e&&e.parameter)||{};if(!auth_(a.key))return output_({ok:false,error:'Unauthorized'},a.callback);
